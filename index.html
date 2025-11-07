@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>专属于大王的爱心</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #ffeff7 0%, #ffe6f2 100%);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Microsoft YaHei', sans-serif;
+            color: #ff4081;
+            position: relative;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 15px;
+            z-index: 100;
+            margin-right: 30px;
+        }
+        
+        .title {
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 8px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .subtitle {
+            font-size: 16px;
+            color: #ff79a6;
+        }
+        
+        .container {
+            position: relative;
+            width: 320px;
+            height: 280px;
+            margin-bottom: 15px;
+            margin-left: -50px;
+            margin-top: -20px;
+            z-index: 50;
+        }
+        
+        .popup {
+            position: absolute;
+            padding: 6px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            color: #fff;
+            background: linear-gradient(45deg, #ff4081, #ff79a6);
+            box-shadow: 0 2px 6px rgba(255, 64, 129, 0.4);
+            white-space: nowrap;
+            opacity: 0;
+            transform: scale(0.8);
+            transition: all 0.3s ease;
+            z-index: 10;
+            pointer-events: none;
+            font-weight: bold;
+            line-height: 1.2;
+            width: 110px;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .fullscreen-popup {
+            position: fixed;
+            padding: 7px 12px;
+            border-radius: 14px;
+            font-size: 12px;
+            color: #fff;
+            background: linear-gradient(45deg, #ff4081, #ff79a6);
+            box-shadow: 0 4px 15px rgba(255, 64, 129, 0.6);
+            white-space: nowrap;
+            opacity: 0;
+            transform: scale(0) rotate(0deg);
+            z-index: 1000;
+            pointer-events: none;
+            font-weight: bold;
+            line-height: 1.3;
+            width: 120px;
+            text-align: center;
+            border: 2px solid rgba(255,255,255,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="title">艳艳宝宝</div>
+        <div class="subtitle">立冬快乐噢</div>
+    </div>
+    
+    <div class="container" id="heartContainer"></div>
+
+    <script>
+        const messages = [
+            "要天天开心哦", "天冷注意保暖", "我想你了阿miang", "要多喝热水~", "记得好好吃饭",
+            "每天都要元气满满", "要做个自信的女孩子！", "身后有我呢宝宝", "今天你也非常棒",
+            "好好爱自己哦", "今天是铱星天！", "少熬夜，早点休息呀", "要保持微笑宝宝"
+        ];
+
+        let animationTimeout;
+        let currentIndex = 0;
+        let heartPoints = [];
+        let isExploding = false;
+
+        // 生成心形点
+        function generateHeartPoints() {
+            const points = [];
+            for (let t = 0; t <= 2 * Math.PI; t += 0.015) {
+                const x = 16 * Math.pow(Math.sin(t), 3);
+                const y = 13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t);
+                points.push({x: x * 8, y: -y * 8});
+            }
+            return points;
+        }
+
+        // 获取全屏随机位置
+        function getRandomScreenPosition() {
+            const screenWidth = window.innerWidth;
+            const screenHeight = window.innerHeight;
+            
+            return {
+                x: Math.random() * (screenWidth - 120),
+                y: Math.random() * (screenHeight - 35)
+            };
+        }
+
+        // 全屏弹出效果
+        function startFullscreenExplosion() {
+            if (isExploding) return;
+            
+            isExploding = true;
+            
+            // 清除现有的全屏弹窗
+            document.querySelectorAll('.fullscreen-popup').forEach(el => el.remove());
+            
+            // 创建365个全屏弹窗（一年365天的爱）
+            const numPopups = 365;
+            let createdCount = 0;
+            
+            function createExplosionPopup() {
+                if (createdCount >= numPopups) return;
+                
+                const popup = document.createElement("div");
+                popup.className = "fullscreen-popup";
+                
+                // 随机位置
+                const pos = getRandomScreenPosition();
+                popup.style.left = `${pos.x}px`;
+                popup.style.top = `${pos.y}px`;
+                
+                // 随机消息
+                popup.innerText = messages[Math.floor(Math.random() * messages.length)];
+                
+                // 随机旋转和初始位置偏移
+                const rotation = Math.random() * 25 - 12.5;
+                const startX = Math.random() * 100 - 50;
+                const startY = Math.random() * 100 - 50;
+                
+                popup.style.transform = `scale(0) rotate(${rotation}deg) translate(${startX}px, ${startY}px)`;
+                
+                document.body.appendChild(popup);
+                
+                // 弹出动画 - 延迟随机，形成波浪效果
+                setTimeout(() => {
+                    popup.style.opacity = "1";
+                    popup.style.transform = `scale(1) rotate(${rotation}deg)`;
+                }, Math.random() * 2000);
+                
+                createdCount++;
+                
+                // 极快连续创建，确保365个能快速布满屏幕
+                setTimeout(createExplosionPopup, 5);
+            }
+            
+            createExplosionPopup();
+        }
+
+        function createHeartPopups() {
+            const container = document.getElementById('heartContainer');
+            const containerRect = container.getBoundingClientRect();
+            const centerX = containerRect.width / 2 - 20;
+            const centerY = containerRect.height / 2 - 10;
+            
+            // 清空容器
+            container.innerHTML = '';
+            isExploding = false;
+            
+            currentIndex = 0;
+            heartPoints = generateHeartPoints();
+            
+            function addNextPopup() {
+                if (currentIndex >= heartPoints.length) {
+                    if (currentIndex >= heartPoints.length) {
+                        // 爱心形成后自动开始全屏弹出
+                        setTimeout(startFullscreenExplosion, 300);
+                    }
+                    return;
+                }
+                
+                const point = heartPoints[currentIndex];
+                const popupX = point.x + centerX;
+                const popupY = point.y + centerY;
+                
+                const popup = document.createElement("div");
+                popup.className = "popup";
+                
+                popup.style.left = `${popupX}px`;
+                popup.style.top = `${popupY}px`;
+                popup.innerText = messages[Math.floor(Math.random() * messages.length)];
+                popup.style.zIndex = currentIndex;
+                
+                container.appendChild(popup);
+                popup.style.opacity = "1";
+                popup.style.transform = "scale(1)";
+                
+                currentIndex++;
+                animationTimeout = setTimeout(addNextPopup, 50);
+            }
+            
+            addNextPopup();
+        }
+
+        // 初始加载
+        window.onload = createHeartPopups;
+        
+        // 点击页面任意位置可以重新开始
+        document.body.addEventListener('click', function() {
+            clearTimeout(animationTimeout);
+            isExploding = false;
+            // 清除所有全屏弹窗
+            document.querySelectorAll('.fullscreen-popup').forEach(el => el.remove());
+            createHeartPopups();
+        });
+    </script>
+</body>
+</html>
